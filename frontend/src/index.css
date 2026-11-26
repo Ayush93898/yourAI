@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    background: #0c0e12;
+    color: #e2e8f0;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 320px;
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  button,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+
+  :where(button, [role="button"], textarea, input):focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    color: #fff;
+    background: rgb(99 102 241 / 55%);
+  }
+}
+
+.katex {
+  color: inherit;
+}
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.sw-sans {
+  font-family: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.sw-quote {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.login-overlay {
+  isolation: isolate;
+}
+
+.login-overlay > .login-ambient {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
+.login-overlay > [role="dialog"] {
+  z-index: 1;
+}
+
+.login-ambient {
+  overflow: hidden;
+  pointer-events: none;
+  background: #080912;
+}
+
+.login-ambient::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 33% 42% at 50% 50%,
+      rgb(4 5 9 / 88%) 0%,
+      rgb(4 5 9 / 68%) 60%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse at center, transparent 40%, rgb(0 0 0 / 28%) 100%);
+  content: "";
+}
+
+.login-ambient__wash {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse 34% 38% at 18% 25%, rgb(83 74 190 / 33%), transparent 78%),
+    radial-gradient(ellipse 36% 42% at 82% 72%, rgb(33 82 153 / 29%), transparent 80%),
+    radial-gradient(ellipse 26% 30% at 76% 16%, rgb(103 66 164 / 21%), transparent 82%),
+    radial-gradient(ellipse 24% 25% at 11% 83%, rgb(46 86 158 / 13%), transparent 82%);
+  animation: login-wash-drift 46s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.login-ambient__network {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  opacity: 0.5;
+  animation: login-network-drift 64s ease-in-out infinite alternate;
+  mask-image: radial-gradient(ellipse 78% 82% at 50% 50%, #000 38%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 82% at 50% 50%, #000 38%, transparent 100%);
+  transform-origin: center;
+  will-change: transform;
+}
+
+.login-ambient__lines {
+  fill: none;
+  stroke: url("#login-network-stroke");
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+}
+
+.login-ambient__nodes circle {
+  fill: #a3a4ff;
+  opacity: 0.48;
+  animation: login-node-pulse 12s ease-in-out infinite;
+}
+
+.login-ambient__nodes circle:nth-child(3n) {
+  animation-delay: -6s;
+}
+
+@keyframes login-wash-drift {
+  from {
+    transform: translate3d(-1.2%, -0.8%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(1.2%, 0.8%, 0) scale(1.04);
+  }
+}
+
+@keyframes login-network-drift {
+  from {
+    transform: translate3d(-0.4%, 0.3%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(0.4%, -0.3%, 0) scale(1.012);
+  }
+}
+
+@keyframes login-node-pulse {
+  0%,
+  100% {
+    opacity: 0.26;
+  }
+
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .login-ambient__wash,
+  .login-ambient__network,
+  .login-ambient__nodes circle {
+    animation: none !important;
+  }
+}

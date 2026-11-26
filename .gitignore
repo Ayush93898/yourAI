@@ -1,0 +1,28 @@
+# Dependencies
+**/node_modules/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+**/serviceAccountKey.json
+
+# Build output and coverage
+**/dist/
+**/build/
+coverage/
+
+# Runtime temporary files
+**/temp/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local tooling and operating system files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

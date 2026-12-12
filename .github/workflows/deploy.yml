@@ -154,6 +154,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: build frontend
         env:
@@ -162,9 +168,11 @@ jobs:
           VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
         run: |
           test -n "$VITE_FIREBASE_API_KEY" || { echo "VITE_FIREBASE_API_KEY is not configured"; exit 1; }
+          test -n "$VITE_SERVER_URL" || { echo "VITE_SERVER_URL is not configured"; exit 1; }
+          test -n "$VITE_RAZORPAY_KEY_ID" || { echo "VITE_RAZORPAY_KEY_ID is not configured"; exit 1; }
           cd frontend
-          npm install 
-          npm run build 
+          npm ci
+          npm run build
       
       - name: aws configure
         uses: aws-actions/configure-aws-credentials@v4

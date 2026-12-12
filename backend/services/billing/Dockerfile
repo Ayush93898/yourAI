@@ -1,15 +1,15 @@
-FROM node
+FROM node:22
 
 # root folder
 WORKDIR /app
 
 # root wali package.json and package.lock.json
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 # service me billing wali package.json and package.lock.json
 COPY ./services/billing/package*.json ./services/billing/
-RUN cd services/billing && npm install
+RUN cd services/billing && npm ci
 
 # copy whole billing and shared folder
 COPY services/billing ./services/billing

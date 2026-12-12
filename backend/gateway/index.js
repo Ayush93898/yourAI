@@ -14,7 +14,7 @@ const [{ default: protect }, { proxyWithHeader }] = await Promise.all([
 
 const app = express();
 app.use(morgan("dev"))
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8000;
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,

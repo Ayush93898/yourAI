@@ -10,7 +10,7 @@ dotenv.config({
 const { default: router } = await import("./routes/billing.routes.js");
 
 const app = express();
-const PORT = process.env.PORT || 3002;
+const PORT = process.env.PORT || 8004;
 app.use(express.json());
 
 

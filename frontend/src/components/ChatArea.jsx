@@ -9,26 +9,38 @@ import { setArtifacts, setMessages } from "../redux/messageSlice";
 function ChatArea() {
   const { selectedConversation } = useSelector((state) => state.conversation);
   const composerRef = useRef(null);
-  const disptach = useDispatch()
+  const dispatch = useDispatch()
 
   const handleSuggestionClick = ({ prompt, mode }) => {
     composerRef.current?.applySuggestion(prompt, mode);
   };
 
   useEffect(() => {
-    const getMessage = async (params) => {
-      if (selectedConversation) {
-        if(selectedConversation.title == "New Chat"){
-          return
-        }
+    if (!selectedConversation || selectedConversation.title === "New Chat") {
+      return;
+    }
+
+    let cancelled = false;
+    const loadMessages = async () => {
+      try {
         const data = await getMessages(selectedConversation._id);
-        disptach(setMessages(data))
-        const latestArtifactmessage = [...data].reverse().find(msg => msg.artifacts && msg.artifacts.length > 0)
-        disptach(setArtifacts(latestArtifactmessage?.artifacts || []))
+        if (cancelled) return;
+
+        dispatch(setMessages(data));
+        const latestArtifactMessage = [...data]
+          .reverse()
+          .find((message) => message.artifacts?.length > 0);
+        dispatch(setArtifacts(latestArtifactMessage?.artifacts || []));
+      } catch (error) {
+        console.error("Failed to load conversation messages:", error);
       }
     };
-    getMessage()
-  },[selectedConversation?._id]);
+
+    loadMessages();
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch, selectedConversation]);
   return (
     <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[#0c0e12]">
       <Navbar />

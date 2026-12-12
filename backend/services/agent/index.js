@@ -6,7 +6,7 @@ import router from "./routes/agent.route.js";
 const app = express();
 app.use(express.json());
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 8003;
 
 app.get("/", (req, res) => {
   res.json({ message: "hello from agent-service" });

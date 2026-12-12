@@ -25,7 +25,7 @@ import { setUserdata } from "../redux/userSlice.js";
 import { setMessages } from "../redux/messageSlice.js";
 
 function Sidebar({ onOpenBilling }) {
-  const [imageError, setImageError] = useState(false);
+  const [failedAvatar, setFailedAvatar] = useState(null);
   const [collapsed, setCollapsed] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -38,10 +38,6 @@ function Sidebar({ onOpenBilling }) {
   const { userData } = useSelector((state) => state.user);
 
   useEffect(() => {
-    setImageError(false);
-  }, [userData?.avatar]);
-
-  useEffect(() => {
     const fetchConversations = async () => {
       try {
         const data = await getConversations();
@@ -52,7 +48,10 @@ function Sidebar({ onOpenBilling }) {
     };
 
     fetchConversations();
-  }, [userData?._id]);
+  }, [dispatch, userData?._id]);
+
+  const avatar = userData?.avatar;
+  const showAvatar = avatar && failedAvatar !== avatar;
 
   const handleCreateConversation = async () => {
     try {
@@ -148,12 +147,12 @@ function Sidebar({ onOpenBilling }) {
           })}
         </div>
         <div className="relative shrink-0">
-          {userData?.avatar && !imageError ? (
+          {showAvatar ? (
             <img
               className="h-9 w-9 rounded-xl border border-white/10 object-cover"
-              src={userData?.avatar}
+              src={avatar}
               alt=""
-              onError={() => setImageError(true)}
+              onError={() => setFailedAvatar(avatar)}
             />
           ) : (
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5">
@@ -344,12 +343,12 @@ function Sidebar({ onOpenBilling }) {
             {userData ? (
               <div className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-white/4">
                 <div className="relative shrink-0">
-                  {userData?.avatar && !imageError ? (
+                  {showAvatar ? (
                     <img
                       className="h-9 w-9 rounded-xl border border-white/10 object-cover"
-                      src={userData?.avatar}
+                      src={avatar}
                       alt=""
-                      onError={() => setImageError(true)}
+                      onError={() => setFailedAvatar(avatar)}
                     />
                   ) : (
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05]">

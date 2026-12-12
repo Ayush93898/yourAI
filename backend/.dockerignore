@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/.env
+**/.env.*
+**/serviceAccountKey.json
+**/service-account*.json
+**/*-firebase-adminsdk-*.json
+**/npm-debug.log*
+**/.DS_Store

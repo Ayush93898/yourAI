@@ -1,15 +1,15 @@
-FROM node
+FROM node:22
 
 # root folder
 WORKDIR /app
 
 # root wali package.json and package.lock.json
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 # service me chat wali package.json and package.lock.json
 COPY ./services/chat/package*.json ./services/chat/
-RUN cd services/chat && npm install
+RUN cd services/chat && npm ci
 
 # copy whole chat and shared folder
 COPY services/chat ./services/chat

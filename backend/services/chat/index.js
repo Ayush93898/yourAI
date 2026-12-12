@@ -8,7 +8,7 @@ dotenv.config();
 const app = express();
 app.use(express.json());
 
-const PORT = process.env.PORT || 3002;
+const PORT = process.env.PORT || 8002;
 
 app.get("/", (req, res) => {
   // const userId = req.headers["x-user-id"]

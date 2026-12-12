@@ -1,5 +1,114 @@
 services:
   redis:
-    image: redis
+    image: redis:7-alpine
     ports:
-      - 6379:6379
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    env_file: ./gateway/.env
+    environment:
+      PORT: 8000
+      AUTH_SERVICE: http://auth:8001
+      CHAT_SERVICE: http://chat:8002
+      AGENT_SERVICE: http://agent:8003
+      BILLING_SERVICE: http://billing:8004
+      FRONTEND_URL: http://localhost:5173
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    env_file: ./services/auth/.env
+    environment:
+      PORT: 8001
+      MONGODB_URI: mongodb://mongo:27017/auth
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - ./services/auth/serviceAccountKey.json:/app/services/auth/serviceAccountKey.json:ro
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  chat:
+    build:
+      context: .
+      dockerfile: services/chat/Dockerfile
+    env_file: ./services/chat/.env
+    environment:
+      PORT: 8002
+      MONGODB_URI: mongodb://mongo:27017/chat
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:8002:8002"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  agent:
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+    env_file: ./services/agent/.env
+    environment:
+      PORT: 8003
+      MONGODB_URI: mongodb://mongo:27017/agent
+      CHAT_SERVICE_URL: http://chat:8002
+      AUTH_SERVICE_URL: http://auth:8001
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  billing:
+    build:
+      context: .
+      dockerfile: services/billing/Dockerfile
+    env_file: ./services/billing/.env
+    environment:
+      PORT: 8004
+      MONGODB_URI: mongodb://mongo:27017/billing
+      AUTH_SERVICE_URL: http://auth:8001
+    ports:
+      - "127.0.0.1:8004:8004"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:

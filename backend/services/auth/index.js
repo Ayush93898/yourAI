@@ -12,7 +12,7 @@ app.use(express.json())
 app.use(cookieParser());
 
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 8001;
 
 app.get("/", (req, res) => {
   res.json({ message: "hello from auth-service" });
